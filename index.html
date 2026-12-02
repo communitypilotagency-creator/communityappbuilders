@@ -428,9 +428,14 @@ function wire(){
  const v=document.getElementById('vsl'),b=document.getElementById('vsl-play');
  if(v&&b&&!b.dataset.w){b.dataset.w=1;b.addEventListener('click',()=>{v.controls=true;v.play();b.style.display='none'});v.addEventListener('ended',()=>{document.getElementById('pricing')?.scrollIntoView({behavior:'smooth'})})}
  // result CTA: email answers
- document.querySelectorAll('#qualify a.btn').forEach(a=>{if(a.dataset.w)return;a.dataset.w=1;a.addEventListener('click',e=>{const s=comp.state;const g=id=>(document.getElementById(id)||{}).value||'';e.preventDefault();
-  const body=`Build: ${s.build||''}\nBudget: ${s.budget||''}\nTimeline: ${s.timeline||''}\nCommunity type: ${s.type||''}\nCommunity size: ${s.size||''}\nName: ${g('q-name')}\nEmail: ${g('q-email')}\nPhone: ${g('q-phone')}\nLink: ${g('q-site')}`;
-  window.location.href='mailto:communitypilotagency@gmail.com?subject='+encodeURIComponent('Community app build: '+(g('q-name')||'new lead'))+'&body='+encodeURIComponent(body)})})
+ document.querySelectorAll('#qualify a.btn').forEach(a=>{if(a.dataset.w)return;a.dataset.w=1;a.addEventListener('click',e=>{const s=comp.state;const g=id=>(document.getElementById(id)||{}).value||keep[id]||'';e.preventDefault();
+  const lead={_subject:'Qualifying form: '+(g('q-name')||'new lead')+' ('+(s.build||'')+', budget '+(s.budget||'')+')',_template:'table',_captcha:'false',source:'Qualifying form',build:s.build||'',budget:s.budget||'',timeline:s.timeline||'',community_type:s.type||'',community_size:s.size||'',name:g('q-name'),email:g('q-email'),phone:g('q-phone'),link:g('q-site')};
+  a.textContent='Sending…';
+  fetch('https://formsubmit.co/ajax/communitypilotagency@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(lead)}).catch(function(){}).then(function(){
+   if(s.budget==='low'){a.textContent='Thanks, we’ll keep you posted';return}
+   a.textContent='Pick a call time';
+   if(window.sbBook)window.sbBook((s.build==='web'||s.budget==='mid')?'web':'full',{name:g('q-name'),email:g('q-email')});
+  })})})
 }
 render();
 </script>
@@ -518,6 +523,7 @@ render();
  m.addEventListener('click',function(e){if(e.target===m)close()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))close()});
  if(/^#start-(full|web)$/.test(location.hash))open(location.hash.slice(7));
+ window.sbBook=function(k,d){open(k);showBooking(d)};
  function showBooking(d){
   document.getElementById('sb-first').textContent=(d.name||'').split(' ')[0]||'friend';
   var cal=document.getElementById('sb-cal');cal.innerHTML='';
